@@ -5,6 +5,8 @@ analysis by Javier Llorente and Deepak Kar. See NOTICE for provenance.
 SPDX-License-Identifier: GPL-3.0-or-later
 """
 
+from typing import Optional
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
@@ -13,7 +15,7 @@ from ._validation import _prepare_momenta
 
 def compute_linearized_sphericity_tensor_xyz(
     momenta: ArrayLike,
-) -> NDArray[np.float64] | None:
+) -> Optional[NDArray[np.float64]]:
     """Return the symmetric, trace-one linearized momentum tensor.
 
     ``momenta`` has shape ``(N, 3)`` with columns ``px, py, pz``. The tensor is
@@ -33,7 +35,7 @@ def compute_linearized_sphericity_tensor_xyz(
 
 def compute_sphericity_eigenvalues_xyz(
     momenta: ArrayLike,
-) -> NDArray[np.float64] | None:
+) -> Optional[NDArray[np.float64]]:
     """Return linearized tensor eigenvalues in descending order, or ``None``.
 
     Roundoff outside the nonnegative domain is clipped and the eigenvalues are
@@ -46,7 +48,7 @@ def compute_sphericity_eigenvalues_xyz(
     return eigenvalues / np.sum(eigenvalues)
 
 
-def compute_tensor_event_shapes(momenta: ArrayLike) -> dict[str, float] | None:
+def compute_tensor_event_shapes(momenta: ArrayLike) -> Optional[dict[str, float]]:
     """Return linearized S, A, C, and D from one eigendecomposition.
 
     The keys are ``sphericity``, ``aplanarity``, ``c_parameter``, and

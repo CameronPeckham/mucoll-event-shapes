@@ -7,13 +7,14 @@ name = "mucoll-event-shapes"
 version = "0.1.0"
 description = "NumPy event-shape calculations for three-dimensional particle momenta"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{name = "Cameron Peckham"}]
 dependencies = ["numpy>=1.23.5"]
 classifiers = [
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
     "Topic :: Scientific/Engineering :: Physics",
 ]
 

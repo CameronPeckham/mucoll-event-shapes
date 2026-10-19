@@ -10,6 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import operator
 from numbers import Real
+from typing import Optional
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -151,7 +152,7 @@ def compute_thrust_and_axis(
     *,
     max_iterations: int = 100,
     tolerance: float = 1e-12,
-) -> tuple[float, NDArray[np.float64] | None]:
+) -> tuple[float, Optional[NDArray[np.float64]]]:
     """Return thrust T and its unit axis for momenta with shape ``(N, 3)``.
 
     T = max_n sum_i |p_i dot n| / sum_i |p_i|, with |n| = 1.

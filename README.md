@@ -8,7 +8,8 @@ the exact thrust enumeration corrects its handling of planar events.
 
 ## Installation
 
-Requires Python 3.10 or later. NumPy is the only runtime dependency.
+Requires Python 3.9 or later. The development environment is pinned to
+Python **3.9.21** in `.python-version`. NumPy is the only runtime dependency.
 From the repository root:
 
 ```sh
@@ -18,6 +19,8 @@ python -m pip install .
 For development and tests:
 
 ```sh
+python3.9 -m venv .venv  # use Python 3.9.21 to match .python-version
+source .venv/bin/activate
 python -m pip install -e '.[test]'
 python -m pytest
 ```
