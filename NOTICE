@@ -1,0 +1,27 @@
+mucoll-event-shapes
+
+This package adapts the event-shape implementation in Cameron Peckham's
+mucoll-plotting repository, inspected at commit:
+6ace7564af57b2240425806223179dce1b6c497f
+https://github.com/CameronPeckham/mucoll-plotting
+
+The mucoll-plotting thrust source attributes its implementation to Rivet 1.1.3:
+https://rivet.hepforge.org/code/1.1.3/a00120.html
+Rivet Thrust author: Andy Buckley. That source also credits Stefan Gieseke's
+Herwig++ recoding of the HERWIG tasso code as the basis of its implementation.
+
+The mucoll-plotting tensor source attributes its linearized 3D sphericity
+calculation to the Rivet analysis ATLAS_2020_I1808726:
+https://heprivet.org/analyses/ATLAS_2020_I1808726/
+Rivet analysis authors: Javier Llorente and Deepak Kar.
+
+Changes in this package include shared finite-input validation and numerical
+rescaling, hemisphere-boundary sweeps to handle degenerate thrust geometries,
+configurable iterative stopping, roundoff treatment of tensor eigenvalues,
+packaging, documentation, and independent validation tests. The default switch
+to iterative thrust above 30 nonzero momenta and its multistart seeds follow
+mucoll-plotting; these are not claimed to reproduce every Rivet release.
+
+This package is distributed under GPL-3.0-or-later; see LICENSE. Rivet's GPLv3
+license text is available at:
+https://gitlab.com/hepcedar/rivet/-/blob/release-4-1-x/COPYING

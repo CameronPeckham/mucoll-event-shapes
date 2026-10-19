@@ -1,0 +1,2 @@
+# Runtime dependency; package metadata is maintained in pyproject.toml.
+numpy>=1.23.5
