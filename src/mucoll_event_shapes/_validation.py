@@ -4,12 +4,16 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 
-def _prepare_momenta(momenta: ArrayLike) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+def _prepare_momenta(
+    momenta: ArrayLike,
+) -> tuple[NDArray[np.float64], NDArray[np.float64], int]:
     """Validate, rescale, and remove zero vectors without changing the input.
 
     Event shapes are invariant under a common positive momentum scale. Scaling
     by the largest component before taking norms avoids overflow and underflow
-    for events expressed in very large or very small units.
+    for events expressed in very large or very small units. The third return
+    value counts nonzero input vectors before scaling: numerically negligible
+    rows may underflow to zero without changing the event's multiplicity.
     """
     try:
         raw = np.asarray(momenta)
@@ -24,12 +28,13 @@ def _prepare_momenta(momenta: ArrayLike) -> tuple[NDArray[np.float64], NDArray[n
     if not np.all(np.isfinite(p)):
         raise ValueError("momenta must contain only finite components")
     if len(p) == 0:
-        return p, np.empty(0, dtype=np.float64)
+        return p, np.empty(0, dtype=np.float64), 0
 
+    nonzero_count = int(np.count_nonzero(np.any(p != 0.0, axis=1)))
     scale = np.max(np.abs(p))
     if scale == 0.0:
-        return np.empty((0, 3), dtype=np.float64), np.empty(0, dtype=np.float64)
+        return np.empty((0, 3), dtype=np.float64), np.empty(0, dtype=np.float64), 0
     p = p / scale
     norms = np.hypot.reduce(p, axis=1)
     nonzero = norms > 0.0
-    return p[nonzero], norms[nonzero]
+    return p[nonzero], norms[nonzero], nonzero_count

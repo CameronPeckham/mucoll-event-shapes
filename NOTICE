@@ -17,10 +17,12 @@ Rivet analysis authors: Javier Llorente and Deepak Kar.
 
 Changes in this package include shared finite-input validation and numerical
 rescaling, hemisphere-boundary sweeps to handle degenerate thrust geometries,
-configurable iterative stopping, roundoff treatment of tensor eigenvalues,
-packaging, documentation, and independent validation tests. The default switch
-to iterative thrust above 30 nonzero momenta and its multistart seeds follow
-mucoll-plotting; these are not claimed to reproduce every Rivet release.
+configurable iterative stopping, principal-axis and mixed-direction iterative
+seeds, preservation of nonzero input multiplicity through rescaling underflow,
+roundoff treatment of tensor eigenvalues, packaging, documentation, and
+independent validation tests. The default switch to iterative thrust above 30
+nonzero momenta and leading-particle/total-momentum seeds follow mucoll-plotting;
+these are not claimed to reproduce every Rivet release.
 
 This package is distributed under GPL-3.0-or-later; see LICENSE. Rivet's GPLv3
 license text is available at:

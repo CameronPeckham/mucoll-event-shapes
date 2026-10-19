@@ -1,5 +1,7 @@
 """Analytic references and invariances for linearized tensor observables."""
 
+from itertools import combinations
+
 import numpy as np
 import pytest
 
@@ -97,3 +99,32 @@ def test_single_nonzero_momentum():
     assert compute_tensor_event_shapes(p) == pytest.approx({
         "sphericity": 0.0, "aplanarity": 0.0, "c_parameter": 0.0, "d_parameter": 0.0
     }, abs=2e-15)
+
+
+@pytest.mark.parametrize("n", [3, 5, 9, 17])
+@pytest.mark.parametrize("geometry", ["3d", "planar", "weighted"])
+def test_c_and_d_against_independent_particle_invariants(n, geometry):
+    # The pair/triple sums avoid forming a tensor or using its eigenvalues.
+    rng = np.random.default_rng(270 + n)
+    p = rng.normal(size=(n, 3))
+    if geometry == "planar":
+        p[:, 2] = 0.0
+    elif geometry == "weighted":
+        p *= np.exp(rng.uniform(-20, 20, size=(n, 1)))
+    norms = np.linalg.norm(p, axis=1)
+    directions = p / norms[:, None]
+    weights = norms / norms.sum()
+
+    c_reference = 3.0 * sum(
+        weights[i] * weights[j]
+        * np.linalg.norm(np.cross(directions[i], directions[j])) ** 2
+        for i, j in combinations(range(n), 2)
+    )
+    d_reference = 27.0 * sum(
+        weights[i] * weights[j] * weights[k]
+        * np.dot(directions[i], np.cross(directions[j], directions[k])) ** 2
+        for i, j, k in combinations(range(n), 3)
+    )
+    shapes = compute_tensor_event_shapes(p)
+    assert shapes["c_parameter"] == pytest.approx(c_reference, abs=2e-15)
+    assert shapes["d_parameter"] == pytest.approx(d_reference, abs=2e-15)

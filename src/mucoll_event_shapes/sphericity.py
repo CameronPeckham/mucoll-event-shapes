@@ -21,7 +21,7 @@ def compute_linearized_sphericity_tensor_xyz(
     momenta gives ``None``. Invalid shapes or nonfinite/nonreal components raise
     ``ValueError``. The input is never modified.
     """
-    p, norms = _prepare_momenta(momenta)
+    p, norms, _ = _prepare_momenta(momenta)
     if len(p) == 0:
         return None
 

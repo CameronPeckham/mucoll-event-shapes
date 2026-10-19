@@ -76,3 +76,19 @@ def test_extreme_unit_scales(scale, limit):
     assert np.isfinite(axis).all()
     assert value == pytest.approx(compute_thrust_and_axis(p, limit)[0], abs=2e-14)
     assert shapes == pytest.approx(compute_tensor_event_shapes(p), abs=2e-14)
+
+
+@pytest.mark.parametrize("limit", [0, 30])
+@pytest.mark.parametrize("large, small", [(1e308, 1e-308), (4.0, np.nextafter(0.0, 1.0))])
+def test_underflow_does_not_make_two_nonzero_momenta_undefined(limit, large, small):
+    # The second row disappears after common rescaling. Its contribution is
+    # below float64 precision, but it is still a nonzero input particle.
+    p = np.array([[large, 0.0, 0.0], [0.0, small, 0.0], [0.0, 0.0, 0.0]])
+    saved = p.copy()
+    value, axis = compute_thrust_and_axis(p, exact_particle_limit=limit)
+    assert value == 1.0
+    np.testing.assert_array_equal(axis, [1.0, 0.0, 0.0])
+    assert compute_tensor_event_shapes(p) == {
+        "sphericity": 0.0, "aplanarity": 0.0, "c_parameter": 0.0, "d_parameter": 0.0
+    }
+    np.testing.assert_array_equal(p, saved)

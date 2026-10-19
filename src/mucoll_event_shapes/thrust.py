@@ -2,7 +2,9 @@
 
 Adapted from mucoll-plotting, which credits Rivet 1.1.3 (Andy Buckley) and the
 Herwig++/HERWIG tasso implementation. The exact hemisphere enumeration is
-modified to handle coplanar and collinear momenta. See NOTICE for provenance.
+modified to handle coplanar and collinear momenta. Iteration supplements the
+leading-particle seeds with principal tensor axes and mixed-axis directions.
+See NOTICE for provenance.
 SPDX-License-Identifier: GPL-3.0-or-later
 """
 
@@ -85,7 +87,7 @@ def _iterative_thrust_fallback(
     max_iterations: int,
     tolerance: float,
 ) -> tuple[float, NDArray[np.float64]]:
-    """Maximize from leading-particle seeds; a global optimum is not guaranteed."""
+    """Maximize from particle and tensor seeds without a global guarantee."""
     denominator = np.sum(norms)
     order = np.argsort(-norms, kind="stable")[:25]
     seeds = [p[i] / norms[i] for i in order]
@@ -93,6 +95,19 @@ def _iterative_thrust_fallback(
     total_norm = np.hypot.reduce(total)
     if total_norm > 0.0:
         seeds.append(total / total_norm)
+
+    # Balanced groups can trap every particle seed on a coordinate axis. The
+    # tensor axes identify the event's geometry; their four distinct diagonals
+    # also seed mixed hemisphere assignments, even for zero total momentum.
+    directions = p / norms[:, None]
+    tensor = (directions.T @ (norms[:, None] * directions)) / denominator
+    _, principal_axes = np.linalg.eigh(tensor)
+    seeds.extend(principal_axes.T)
+    diagonal_signs = np.array(
+        [[1.0, 1.0, 1.0], [1.0, 1.0, -1.0],
+         [1.0, -1.0, 1.0], [1.0, -1.0, -1.0]]
+    )
+    seeds.extend((diagonal_signs @ principal_axes.T) / np.sqrt(3.0))
 
     best_thrust = -1.0
     best_axis = seeds[0].copy()
@@ -149,7 +164,9 @@ def compute_thrust_and_axis(
 
     Up to ``exact_particle_limit`` nonzero momenta, enumerate hemisphere
     candidates. Larger events use an approximate multistart iteration, seeded
-    with up to 25 leading momentum directions and the total momentum direction.
+    with up to 25 leading momentum directions, the total momentum direction,
+    the three linearized-tensor principal axes, and their four distinct diagonal
+    directions. The approximation does not guarantee the global maximum.
     Set the limit to 0 to force iteration, or at least N to force enumeration.
     ``max_iterations`` is a positive integer per seed; ``tolerance`` is a finite
     positive change in axis norm used to stop iteration. All calculations use
@@ -165,9 +182,9 @@ def compute_thrust_and_axis(
         raise ValueError("tolerance must be a finite positive real number") from exc
     if not np.isfinite(tolerance) or tolerance <= 0.0:
         raise ValueError("tolerance must be a finite positive real number")
-    p, norms = _prepare_momenta(momenta)
-    if len(p) < 2:
+    p, norms, nonzero_count = _prepare_momenta(momenta)
+    if nonzero_count < 2:
         return float("nan"), None
-    if len(p) > limit:
+    if nonzero_count > limit:
         return _iterative_thrust_fallback(p, norms, iterations, tolerance)
     return _exact_thrust(p, norms)

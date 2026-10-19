@@ -97,12 +97,14 @@ the implementation uses float64, with a small roundoff tolerance for parallel
 directions. Nearly degenerate configurations remain subject to floating-point
 precision.
 
-Larger events use the plotting implementation's iterative approximation:
-up to 25 leading momentum directions plus the total momentum direction seed
-repeated signed-momentum-sum updates. The best result is returned. This method
-does **not** guarantee the global maximum, and capped iterations may stop
-before convergence. Equal-magnitude seed selection can depend on particle
-order. Controls are:
+Larger events use repeated signed-momentum-sum updates, retaining the plotting
+implementation's seeds from up to 25 leading momentum directions and the total
+momentum. Additional seeds from the linearized tensor's principal axes and
+mixed directions cover geometries where all leading particles are collinear
+and the total momentum vanishes. The best result is returned. This method does
+**not** guarantee the global maximum, and capped iterations may stop before
+convergence. Equal-magnitude seed selection can depend on particle order.
+Controls are:
 
 ```python
 thrust, axis = compute_thrust_and_axis(
@@ -116,6 +118,12 @@ thrust, axis = compute_thrust_and_axis(
 approximate, _ = compute_thrust_and_axis(momenta, exact_particle_limit=0)
 exact, _ = compute_thrust_and_axis(momenta, exact_particle_limit=len(momenta))
 ```
+
+Force enumeration when a global maximum is required. The approximate branch
+can settle on a local maximum even with the additional seeds. Switching methods
+at the particle-count threshold can also make the numerical result change when
+an arbitrarily soft particle is added. These are properties of the optimization
+approximation, rather than the thrust observable.
 
 Both axis signs describe the same thrust. The returned sign makes its largest
 absolute component positive. Symmetric events can have several maximizing
@@ -132,6 +140,9 @@ evaluated at the returned axis.
 - Zero vectors are ignored, and inputs are never modified. Float64 arithmetic
   and internal common rescaling make the results independent of overall units
   while avoiding overflow or underflow from the overall momentum scale.
+  Contributions below representable precision can disappear when momentum
+  magnitudes differ extremely, but the original nonzero count still determines
+  whether thrust is defined and which method is used.
 - Use `np.empty((0, 3))` for an empty event. An empty or all-zero event gives
   `(nan, None)` for thrust and `None` from each tensor function.
 - One nonzero momentum also gives `(nan, None)` for thrust, preserving the
@@ -143,10 +154,13 @@ evaluated at the returned axis.
 ## Validation and provenance
 
 Tests include analytic back-to-back, planar, and isotropic configurations;
-exhaustive sign-enumeration references for small events; rotation, permutation,
-and scale invariance; collinear splitting; invalid inputs; and both thrust
-branches. The planar hexagon regression returns `T = 2/3`, correcting the
-approximately `0.57735` value from mucoll-plotting's earlier candidate routine.
+exhaustive sign-enumeration references for small events; independent particle
+pair/triple-product references for C and D; rotation, permutation, and scale
+invariance; collinear splitting; invalid inputs; and both thrust branches.
+Regressions cover finite nonzero particles lost to rescaling underflow, and
+balanced multiaxis events that defeat the original iterative seeds. The planar
+hexagon regression returns `T = 2/3`, correcting the approximately `0.57735`
+value from mucoll-plotting's earlier candidate routine.
 
 The upstream source attributes thrust to Rivet 1.1.3 (Andy Buckley, with earlier
 Herwig++/HERWIG ancestry), and linearized tensor construction to the Rivet

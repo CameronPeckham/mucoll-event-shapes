@@ -115,6 +115,26 @@ def test_default_high_multiplicity_fallback():
     assert compute_thrust_and_axis(p, 0, max_iterations=1, tolerance=1e-8)[0] <= default + 1e-14
 
 
+@pytest.mark.parametrize("limit", [0, 30])
+@pytest.mark.parametrize("counts", [(13, 50, 0), (13, 25, 25)])
+def test_iteration_finds_mixed_axes_for_balanced_particle_groups(limit, counts):
+    # The 25 leading particles all lie on x, and the total momentum is zero.
+    # Pure particle-axis seeds stay trapped on individual coordinate axes.
+    magnitudes = np.array([1.0, 0.5, 0.5])
+    p = np.concatenate([
+        np.tile(sign * magnitude * axis, (count, 1))
+        for count, magnitude, axis in zip(counts, magnitudes, np.eye(3))
+        for sign in (-1.0, 1.0)
+    ])
+    total_axis_weights = 2 * np.asarray(counts) * magnitudes
+    expected = np.linalg.norm(total_axis_weights) / total_axis_weights.sum()
+    rotation, _ = np.linalg.qr(np.random.default_rng(815).normal(size=(3, 3)))
+    for event in (p, p @ rotation):
+        value, axis = compute_thrust_and_axis(event, limit)
+        assert value == pytest.approx(expected, abs=2e-14)
+        assert_valid_axis(event, value, axis)
+
+
 @pytest.mark.parametrize("n", [30, 31])
 def test_particle_threshold_counts_only_nonzero_vectors(n):
     p = np.random.default_rng(90 + n).normal(size=(n, 3))
