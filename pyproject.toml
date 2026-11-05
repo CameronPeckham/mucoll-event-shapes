@@ -19,6 +19,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+isotropy = ["POT>=0.9.4"]
 test = ["pytest>=7"]
 
 [tool.setuptools.packages.find]

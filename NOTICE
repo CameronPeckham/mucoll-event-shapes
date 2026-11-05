@@ -24,6 +24,20 @@ independent validation tests. The default switch to iterative thrust above 30
 nonzero momenta and leading-particle/total-momentum seeds follow mucoll-plotting;
 these are not claimed to reproduce every Rivet release.
 
+Spherical event isotropy implements the observable of Cari Cesarotti and
+Jesse Thaler, "A Robust Measure of Event Isotropy at Colliders":
+https://arxiv.org/abs/2004.06125
+The API and conventions were informed by Matt LeBlanc's iso.py gist,
+inspected at revision 85f61c1d8b9759988d5782cc30527e84427a9774:
+https://gist.github.com/mattleblanc/afdc74596849ace54af94499dff724a8
+The implementation here adds three-momentum inputs, optional energy weights,
+finite-input validation and stable rescaling, cached HEALPix ring generation,
+opt-in recoil, an optional POT dependency, solver-status checks, and tests.
+HEALPix geometry reference:
+https://healpix.sourceforge.io/html/intro_Geometric_Algebraic_Propert.htm
+POT solver reference:
+https://pythonot.github.io/all.html#ot.emd2
+
 This package is distributed under GPL-3.0-or-later; see LICENSE. Rivet's GPLv3
 license text is available at:
 https://gitlab.com/hepcedar/rivet/-/blob/release-4-1-x/COPYING

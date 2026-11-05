@@ -4,17 +4,8 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 
-def _prepare_momenta(
-    momenta: ArrayLike,
-) -> tuple[NDArray[np.float64], NDArray[np.float64], int]:
-    """Validate, rescale, and remove zero vectors without changing the input.
-
-    Event shapes are invariant under a common positive momentum scale. Scaling
-    by the largest component before taking norms avoids overflow and underflow
-    for events expressed in very large or very small units. The third return
-    value counts nonzero input vectors before scaling: numerically negligible
-    rows may underflow to zero without changing the event's multiplicity.
-    """
+def _validate_momenta(momenta: ArrayLike) -> NDArray[np.float64]:
+    """Validate the shared momentum contract without rescaling or filtering."""
     try:
         raw = np.asarray(momenta)
     except (TypeError, ValueError) as exc:
@@ -27,6 +18,21 @@ def _prepare_momenta(
         p = np.asarray(raw, dtype=np.float64)
     if not np.all(np.isfinite(p)):
         raise ValueError("momenta must contain only finite components")
+    return p
+
+
+def _prepare_momenta(
+    momenta: ArrayLike,
+) -> tuple[NDArray[np.float64], NDArray[np.float64], int]:
+    """Validate, rescale, and remove zero vectors without changing the input.
+
+    Event shapes are invariant under a common positive momentum scale. Scaling
+    by the largest component before taking norms avoids overflow and underflow
+    for events expressed in very large or very small units. The third return
+    value counts nonzero input vectors before scaling: numerically negligible
+    rows may underflow to zero without changing the event's multiplicity.
+    """
+    p = _validate_momenta(momenta)
     if len(p) == 0:
         return p, np.empty(0, dtype=np.float64), 0
 
