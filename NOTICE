@@ -27,12 +27,15 @@ these are not claimed to reproduce every Rivet release.
 Spherical event isotropy implements the observable of Cari Cesarotti and
 Jesse Thaler, "A Robust Measure of Event Isotropy at Colliders":
 https://arxiv.org/abs/2004.06125
-The API and conventions were informed by Matt LeBlanc's iso.py gist,
+The isotropy module closely follows Matt LeBlanc's iso.py gist,
 inspected at revision 85f61c1d8b9759988d5782cc30527e84427a9774:
 https://gist.github.com/mattleblanc/afdc74596849ace54af94499dff724a8
-The implementation here adds three-momentum inputs, optional energy weights,
-finite-input validation and stable rescaling, cached HEALPix ring generation,
-opt-in recoil, an optional POT dependency, solver-status checks, and tests.
+The four functions retain the gist's signatures, four-vector inputs, energy
+weighting, default recoil, per-pixel HEALPix formulas and ordering, and direct
+POT return behavior. The package moves the POT import into event_isotropy to
+keep the dependency optional for other observables, exports the four functions,
+and omits the standalone executable demo. Regression data in
+tests/data/isotropy_gist_reference.json was captured from this gist revision.
 HEALPix geometry reference:
 https://healpix.sourceforge.io/html/intro_Geometric_Algebraic_Propert.htm
 POT solver reference:

@@ -8,12 +8,10 @@ from mucoll_event_shapes import (
     compute_linearized_sphericity_tensor_xyz,
     compute_sphericity_eigenvalues_xyz,
     compute_tensor_event_shapes,
-    compute_spherical_isotropy,
 )
 
 FUNCTIONS = [compute_thrust_and_axis, compute_linearized_sphericity_tensor_xyz,
-             compute_sphericity_eigenvalues_xyz, compute_tensor_event_shapes,
-             compute_spherical_isotropy]
+             compute_sphericity_eigenvalues_xyz, compute_tensor_event_shapes]
 
 
 @pytest.mark.parametrize("function", FUNCTIONS)
@@ -53,8 +51,6 @@ def test_numeric_dtypes_and_lists(dtype):
 
 @pytest.mark.parametrize("function", FUNCTIONS)
 def test_read_only_noncontiguous_input_is_not_modified(function):
-    if function is compute_spherical_isotropy:
-        pytest.importorskip("ot")
     original = np.arange(36, dtype=float).reshape(6, 6)
     saved = original.copy()
     p = original[:, ::2]
